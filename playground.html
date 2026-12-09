@@ -457,7 +457,7 @@
     /* Wrapper carries the two-tone background so the beige strip aligns with
        the sidebar column (308px inside the shell) and the dark strip with the
        stage. Formula: sidebar's right edge in viewport space = shell's left
-       margin (0 on narrow, (100vw - 1480px)/2 when wider) + 308px. */
+       margin (0 on narrow, (100% - 1480px)/2 when wider) + 308px. */
     .tulip-band-wrap {
       position: relative;
       z-index: 0;
@@ -465,12 +465,17 @@
       /* Dark side matches the .stage radial-gradient's outer color (#1c2820)
          so the tulip strip flows continuously out of the stage above it,
          instead of jumping to the footer's green (#2c4a36). */
+      /* Uses 100% (the wrap's width, which excludes the scrollbar) rather
+         than 100vw, and ends the dark band at the shell's right edge so it
+         doesn't run past the stage on screens wider than 1480px. */
       background: linear-gradient(
         to right,
         var(--bg) 0,
-        var(--bg) calc(max(0px, (100vw - 1480px) / 2) + 308px),
-        #1c2820 calc(max(0px, (100vw - 1480px) / 2) + 308px),
-        #1c2820 100%
+        var(--bg) calc(max(0px, (100% - 1480px) / 2) + 308px),
+        #1c2820 calc(max(0px, (100% - 1480px) / 2) + 308px),
+        #1c2820 calc(100% - max(0px, (100% - 1480px) / 2)),
+        var(--bg) calc(100% - max(0px, (100% - 1480px) / 2)),
+        var(--bg) 100%
       );
     }
     .tulip-band {
@@ -634,7 +639,10 @@
     .pg-intro {
       max-width: 780px; margin: 0 auto 40px; text-align: center;
       position: relative; z-index: 4;
-      padding-top: 120px;
+      padding: 120px 24px 0;
+    }
+    @container (max-width: 760px) {
+      .pg-intro { padding-top: 72px; }
     }
     .pg-title {
       font-family: var(--serif); font-weight: 500;
@@ -989,21 +997,28 @@
       opacity: .72;
     }
     /* Variant A v3: 5-card carousel */
+    /* Breakpoints follow the stage's own width (container queries), not the
+       window's: on desktop the 308px sidebar eats into the window, so a
+       1024px window only leaves ~716px for the cards. */
+    .stage { container-type: inline-size; }
     .seed-bed {
       display: grid;
-      grid-template-columns: 0.7fr 1fr 2fr 1fr 0.7fr;
+      grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, .7fr);
       gap: 20px;
-      max-width: 1280px; margin: 0 auto;
+      width: 100%; max-width: 1280px; margin: 0 auto;
       padding: 24px 24px 100px;
       align-items: center;
       position: relative; z-index: 4;
     }
-    @media (max-width: 1000px) {
-      .seed-bed { grid-template-columns: 1fr 2fr 1fr; }
-      .seed-fade { display: none; }
+    @container (max-width: 1080px) {
+      .seed-bed { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+      .seed-bed > .seed-fade { display: none; }
     }
-    @media (max-width: 700px) {
-      .seed-bed { grid-template-columns: 1fr; }
+    @container (max-width: 760px) {
+      .seed-bed { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+      /* Stacked: lead with the real project, keep the placeholders short. */
+      .seed-bed > .seed-featured { order: -1; }
+      .seed-bed > .seed-side { min-height: 0; padding: 32px 24px; }
     }
     .seed-fade {
       opacity: .28;
